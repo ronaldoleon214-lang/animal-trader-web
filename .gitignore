@@ -1,15 +1,4 @@
+node_modules
+dist
 .DS_Store
-.dart_tool/
-.packages
-.pub-cache/
-.pub/
-.idea/
-*.iml
-ios/Pods/
-ios/.symlinks/
-android/.gradle/
-android/local.properties
-
-# Ignore all build outputs except build/web for Vercel static deployment
-build/*
-!build/web/
+*.local

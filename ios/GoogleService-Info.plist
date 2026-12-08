@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>753898518314-vjj59fsrhfrhlbvs17c85tjlgtv3ne50.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.753898518314-vjj59fsrhfrhlbvs17c85tjlgtv3ne50</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>753898518314-1aqmmn79v6ijs3aanvl6m87fhi6i36d5.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyD7U3vLJQOnimJw1-fi2CHO63eOArC9b7o</string>
+	<key>GCM_SENDER_ID</key>
+	<string>753898518314</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>animalTrader.atura.mx</string>
+	<key>PROJECT_ID</key>
+	<string>animaltrader-notification</string>
+	<key>STORAGE_BUCKET</key>
+	<string>animaltrader-notification.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:753898518314:ios:2a6324b9be9f727a025053</string>
+</dict>
+</plist>

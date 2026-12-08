@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "753898518314",
+    "project_id": "animaltrader-notification",
+    "storage_bucket": "animaltrader-notification.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:753898518314:android:12080a40292c5d5a025053",
+        "android_client_info": {
+          "package_name": "com.atura.animaltrader"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "753898518314-1aqmmn79v6ijs3aanvl6m87fhi6i36d5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.atura.animaltrader",
+            "certificate_hash": "ef76178743e8cf9b893531f7f1e691b2764a6525"
+          }
+        },
+        {
+          "client_id": "753898518314-seqgi2t0aqevb33hk3nekm7pbonilb54.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDmiyiZO7rq9Cqn2U8QYmaTauae1LrFe4g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "753898518314-seqgi2t0aqevb33hk3nekm7pbonilb54.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

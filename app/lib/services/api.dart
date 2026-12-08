@@ -335,14 +335,19 @@ class Network {
     ];
   }
 
+  http.Response _jsonResponse(Map<String, dynamic> body, [int statusCode = 200]) {
+    return http.Response(
+      jsonEncode(body),
+      statusCode,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+  }
+
   http.Response _demoResponse(String apiUrl, [dynamic data]) {
     final map = data is Map ? data : <String, dynamic>{};
 
     if (apiUrl.startsWith('/login/recover')) {
-      return http.Response(
-        jsonEncode({'success': true, 'message': 'Modo demo: correo simulado'}),
-        200,
-      );
+      return _jsonResponse({'success': true, 'message': 'Modo demo: correo simulado'});
     }
 
     if (apiUrl.startsWith('/login') || apiUrl.startsWith('/register')) {
@@ -351,71 +356,47 @@ class Network {
       final phone = (map['phone'] ?? '').toString();
       final rol = (map['rol'] ?? 'CLIENT').toString();
 
-      return http.Response(
-        jsonEncode({
-          'success': true,
-          'token': {'token': 'demo-token-animaltrader'},
-          'user': _demoUser(email: email, name: name, phone: phone, rol: rol),
-        }),
-        200,
-      );
+      return _jsonResponse({
+        'success': true,
+        'token': {'token': 'demo-token-animaltrader'},
+        'user': _demoUser(email: email, name: name, phone: phone, rol: rol),
+      });
     }
 
     if (apiUrl.startsWith('/users/search')) {
-      return http.Response(
-        jsonEncode({'success': true, 'data': _demoUser()}),
-        200,
-      );
+      return _jsonResponse({'success': true, 'data': _demoUser()});
     }
 
     if (apiUrl.startsWith('/post?') || apiUrl.startsWith('/post/')) {
       final isBusiness = apiUrl.contains('type=BUSINESS');
-      return http.Response(
-        jsonEncode({'success': true, 'data': _demoPosts(isBusiness: isBusiness)}),
-        200,
-      );
+      return _jsonResponse({'success': true, 'data': _demoPosts(isBusiness: isBusiness)});
     }
 
     if (apiUrl.startsWith('/casttle-raising')) {
-      return http.Response(
-        jsonEncode({'success': true, 'data': _demoRanches()}),
-        200,
-      );
+      return _jsonResponse({'success': true, 'data': _demoRanches()});
     }
 
     if (apiUrl.startsWith('/classified')) {
-      return http.Response(
-        jsonEncode({'success': true, 'data': _demoClassifieds()}),
-        200,
-      );
+      return _jsonResponse({'success': true, 'data': _demoClassifieds()});
     }
 
     if (apiUrl.startsWith('/business')) {
-      return http.Response(
-        jsonEncode({'success': true, 'data': _demoBusinesses()}),
-        200,
-      );
+      return _jsonResponse({'success': true, 'data': _demoBusinesses()});
     }
 
     if (apiUrl.startsWith('/grid')) {
-      return http.Response(
-        jsonEncode({'success': true, 'data': _demoGrid()}),
-        200,
-      );
+      return _jsonResponse({'success': true, 'data': _demoGrid()});
     }
 
     if (apiUrl.startsWith('/modal')) {
-      return http.Response(jsonEncode({'data': []}), 404);
+      return _jsonResponse({'data': []}, 404);
     }
 
-    return http.Response(
-      jsonEncode({
-        'success': true,
-        'message': 'Modo demo',
-        'data': [],
-      }),
-      200,
-    );
+    return _jsonResponse({
+      'success': true,
+      'message': 'Modo demo',
+      'data': [],
+    });
   }
 
   Future<http.Response> authData(data, String apiUrl) async {

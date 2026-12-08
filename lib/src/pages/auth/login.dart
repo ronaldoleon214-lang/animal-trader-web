@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:convert';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -268,8 +269,10 @@ class Login extends StatelessWidget {
   }
 
   _login(BuildContext context, LoginBloc bloc) async {
-    await Firebase.initializeApp();
-    token = await messaging.getToken();
+    if (!kIsWeb) {
+      await Firebase.initializeApp();
+      token = await messaging.getToken();
+    }
 
     var data = {'email': bloc.email, 'password': bloc.password, 'key_device' : token};
     var res = await Network().authData(data, '/login');
@@ -281,7 +284,7 @@ class Login extends StatelessWidget {
       localStorage.setString('user', json.encode(body['user']));
       Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
     } else {
-      if (!Platform.isIOS) {
+      if (kIsWeb || !Platform.isIOS) {
         return showDialog(
           context: context,
           builder: (BuildContext context) {

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -462,8 +463,10 @@ class _SignUpState extends State<SignUp> {
   // }
 
   void _register() async {
-    await Firebase.initializeApp();
-    token = await messaging.getToken();
+    if (!kIsWeb) {
+      await Firebase.initializeApp();
+      token = await messaging.getToken();
+    }
 
     var data = {
       'email': email,
@@ -483,7 +486,7 @@ class _SignUpState extends State<SignUp> {
       localStorage.setString('user', json.encode(body['user']));
       Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
     } else {
-      if (!Platform.isIOS) {
+      if (kIsWeb || !Platform.isIOS) {
         return showDialog(
           context: context,
           builder: (BuildContext context) {

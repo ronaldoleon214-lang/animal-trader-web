@@ -190,6 +190,151 @@ class Network {
         .toList();
   }
 
+  List<Map<String, dynamic>> _demoRanches() {
+    return [
+      {
+        'uid': 1,
+        'name': 'Rancho El Roble',
+        'last_name': '',
+        'photo': _assetUrl('assets/famous/famous_1.png'),
+        'biography': 'Brahman Rojo y Gris de registro • Nuevo León',
+      },
+      {
+        'uid': 2,
+        'name': 'Ganadería San Marcos',
+        'last_name': '',
+        'photo': _assetUrl('assets/famous/famous_2.png'),
+        'biography': 'Nelore y Guzerat certificado • Veracruz',
+      },
+      {
+        'uid': 3,
+        'name': 'Rancho Santa Fe',
+        'last_name': '',
+        'photo': _assetUrl('assets/famous/famous_3.png'),
+        'biography': 'Genética Angus y Brangus • Chihuahua',
+      },
+      {
+        'uid': 4,
+        'name': 'Hacienda Los Álamos',
+        'last_name': '',
+        'photo': _assetUrl('assets/famous/famous_4.png'),
+        'biography': 'Simmental y Charolais • Jalisco',
+      },
+    ];
+  }
+
+  List<Map<String, dynamic>> _demoClassifieds() {
+    return [
+      {
+        'clasid': 1,
+        'name': 'Maquinaria y Equipo',
+        'permalink': 'maquinaria-y-equipo',
+        'image': _assetUrl('assets/classified/classified_1.png'),
+        'status': 'ACTIVE',
+        'date_creation': '2024-01-01',
+        'uid': 1,
+      },
+      {
+        'clasid': 2,
+        'name': 'Alimento y Forrajes',
+        'permalink': 'alimento-y-forrajes',
+        'image': _assetUrl('assets/classified/classified_2.png'),
+        'status': 'ACTIVE',
+        'date_creation': '2024-01-01',
+        'uid': 1,
+      },
+      {
+        'clasid': 3,
+        'name': 'Salud y Veterinaria',
+        'permalink': 'salud-y-veterinaria',
+        'image': _assetUrl('assets/classified/classified_3.png'),
+        'status': 'ACTIVE',
+        'date_creation': '2024-01-01',
+        'uid': 1,
+      },
+    ];
+  }
+
+  List<Map<String, dynamic>> _demoBusinesses() {
+    return [
+      {
+        'busid': 1,
+        'name': 'AgroServicios del Norte',
+        'permalink': 'agroservicios-del-norte',
+        'sumary': 'Básculas ganaderas, prensas hidráulicas y equipamiento de corral.',
+        'facebook': 'https://facebook.com',
+        'price': '24500',
+        'status': 'ACTIVE',
+        'photo': _assetUrl('assets/classified/classified_1.png'),
+        'video': null,
+        'vigency': '2026-12-31',
+        'Address': 'Carretera Nacional Km 245',
+        'state': 'Nuevo León',
+        'lat': null,
+        'long': null,
+        'tel': '+52 81 1234 5678',
+        'email': 'ventas@agroservicios.demo',
+        'image': _assetUrl('assets/classified/classified_1.png'),
+        'url': 'https://animaltrader.xyz',
+        'clasid': 1,
+        'uid': 1,
+        'ubid': 1,
+      },
+      {
+        'busid': 2,
+        'name': 'Nutrición Bovina Integral',
+        'permalink': 'nutricion-bovina-integral',
+        'sumary': 'Sales minerales, bloques nutricionales y alimento balanceado.',
+        'facebook': 'https://facebook.com',
+        'price': '950',
+        'status': 'ACTIVE',
+        'photo': _assetUrl('assets/classified/classified_2.png'),
+        'video': null,
+        'vigency': '2026-12-31',
+        'Address': 'Zona Agroindustrial Sur',
+        'state': 'Jalisco',
+        'lat': null,
+        'long': null,
+        'tel': '+52 33 8765 4321',
+        'email': 'contacto@nutribovina.demo',
+        'image': _assetUrl('assets/classified/classified_2.png'),
+        'url': 'https://animaltrader.xyz',
+        'clasid': 2,
+        'uid': 2,
+        'ubid': 2,
+      },
+    ];
+  }
+
+  List<Map<String, dynamic>> _demoGrid() {
+    return [
+      {
+        'gallid': 1,
+        'image': _assetUrl('assets/post/post_1.png'),
+        'type': 'image',
+        'file': _assetUrl('assets/post/post_1.png'),
+      },
+      {
+        'gallid': 2,
+        'image': _assetUrl('assets/post/post_2.png'),
+        'type': 'image',
+        'file': _assetUrl('assets/post/post_2.png'),
+      },
+      {
+        'gallid': 3,
+        'image': _assetUrl('assets/post/post_5.png'),
+        'type': 'image',
+        'file': _assetUrl('assets/post/post_5.png'),
+      },
+      {
+        'gallid': 4,
+        'image': _assetUrl('assets/post/post_6.png'),
+        'type': 'image',
+        'file': _assetUrl('assets/post/post_6.png'),
+      },
+    ];
+  }
+
   http.Response _demoResponse(String apiUrl, [dynamic data]) {
     final map = data is Map ? data : <String, dynamic>{};
 
@@ -227,6 +372,34 @@ class Network {
       final isBusiness = apiUrl.contains('type=BUSINESS');
       return http.Response(
         jsonEncode({'success': true, 'data': _demoPosts(isBusiness: isBusiness)}),
+        200,
+      );
+    }
+
+    if (apiUrl.startsWith('/casttle-raising')) {
+      return http.Response(
+        jsonEncode({'success': true, 'data': _demoRanches()}),
+        200,
+      );
+    }
+
+    if (apiUrl.startsWith('/classified')) {
+      return http.Response(
+        jsonEncode({'success': true, 'data': _demoClassifieds()}),
+        200,
+      );
+    }
+
+    if (apiUrl.startsWith('/business')) {
+      return http.Response(
+        jsonEncode({'success': true, 'data': _demoBusinesses()}),
+        200,
+      );
+    }
+
+    if (apiUrl.startsWith('/grid')) {
+      return http.Response(
+        jsonEncode({'success': true, 'data': _demoGrid()}),
         200,
       );
     }

@@ -1,4 +1,5 @@
 import 'package:at_animal_trader/services/push_notification_services.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'package:at_animal_trader/src/routes/route.dart';
@@ -59,6 +60,17 @@ class _MyAppState extends State<MyApp>{
         navigatorKey: navigatorKey,
         scaffoldMessengerKey: messengerKey,
         title: 'Animal Trader',
+        builder: (context, child) {
+          if (!kIsWeb || child == null) return child ?? const SizedBox.shrink();
+          return Container(
+            color: const Color.fromRGBO(22, 22, 26, 1),
+            alignment: Alignment.center,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: ClipRect(child: child),
+            ),
+          );
+        },
         initialRoute: '/checkauth',
         routes: getApplicationRoutes(),
       ),

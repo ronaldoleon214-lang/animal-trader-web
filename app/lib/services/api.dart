@@ -16,10 +16,14 @@ class Network {
     }
   }
 
+  String _assetUrl(String assetPath) {
+    return Uri.base.resolve('assets/$assetPath').toString();
+  }
+
   Map<String, dynamic> _demoUser({
     String email = 'demo@animaltrader.xyz',
-    String name = 'Usuario Demo',
-    String phone = '',
+    String name = 'Rancho El Roble',
+    String phone = '+52 55 1234 5678',
     String rol = 'CLIENT',
   }) {
     return {
@@ -33,8 +37,8 @@ class Network {
       'phone': phone,
       'rol': rol,
       'status': 'ACTIVE',
-      'photo': '',
-      'background': '',
+      'photo': _assetUrl('assets/post/profile_1.png'),
+      'background': _assetUrl('assets/post/post_1.png'),
       'date_creation': '2024-01-01T00:00:00.000Z',
       'otid': 1,
       'rfc': '',
@@ -42,7 +46,7 @@ class Network {
       'cp': '',
       'colony': '',
       'birth': '',
-      'biography': 'Cuenta de demostración en Animal Trader Web',
+      'biography': 'Ganadería de registro y trading de ganado bovino.',
       'sex': '',
       'tiktok': '',
       'facebook': '',
@@ -50,11 +54,140 @@ class Network {
       'extra_phone': '',
       'extra_email': '',
       'towid': 1,
-      'town': '',
+      'town': 'Monterrey',
       'staid': 1,
-      'state': '',
+      'state': 'Nuevo León',
       'grid': [],
     };
+  }
+
+  List<Map<String, dynamic>> _demoPosts({required bool isBusiness}) {
+    final items = isBusiness
+        ? [
+            {
+              'anid': 101,
+              'name': 'Ganadería San Marcos',
+              'avatar': _assetUrl('assets/post/profile_2.png'),
+              'image': _assetUrl('assets/post/post_5.png'),
+              'bio': 'Criadores certificados Brahman y Nelore',
+              'desc': 'Lote de 12 toretes Brahman gris de registro, 18 meses, excelente genética.',
+              'price': 48500,
+              'tel': '+52 81 4520 1122',
+              'likes': 34,
+              'date': 'Hace 2 horas',
+            },
+            {
+              'anid': 102,
+              'name': 'Rancho Santa Fe',
+              'avatar': _assetUrl('assets/post/profile_3.png'),
+              'image': _assetUrl('assets/post/post_6.png'),
+              'bio': 'Genética Angus y Brangus',
+              'desc': 'Novillas Brangus cargadas, 22 meses, vacunación completa y certificado sanitario.',
+              'price': 36000,
+              'tel': '+52 66 7890 3344',
+              'likes': 21,
+              'date': 'Hace 5 horas',
+            },
+            {
+              'anid': 103,
+              'name': 'Hacienda Los Álamos',
+              'avatar': _assetUrl('assets/post/profile_4.png'),
+              'image': _assetUrl('assets/post/post_7.png'),
+              'bio': 'Subastas y exportación',
+              'desc': 'Semental Simmental de 28 meses listo para empadre, peso 780 kg.',
+              'price': 65000,
+              'tel': '+52 33 2211 9988',
+              'likes': 47,
+              'date': 'Ayer',
+            },
+          ]
+        : [
+            {
+              'anid': 1,
+              'name': 'Rancho El Roble',
+              'avatar': _assetUrl('assets/post/profile_1.png'),
+              'image': _assetUrl('assets/post/post_1.png'),
+              'bio': 'Ganadería de registro',
+              'desc': 'Excelente jornada de pesaje y selección de sementales Brahman en el potrero norte.',
+              'price': 0,
+              'tel': '',
+              'likes': 42,
+              'date': 'Hace 1 hora',
+            },
+            {
+              'anid': 2,
+              'name': 'Ganadería San Marcos',
+              'avatar': _assetUrl('assets/post/profile_2.png'),
+              'image': _assetUrl('assets/post/post_2.png'),
+              'bio': 'Criadores certificados',
+              'desc': 'Nuevas crías de temporada listas para destete con excelente ganancia diaria de peso.',
+              'price': 0,
+              'tel': '',
+              'likes': 29,
+              'date': 'Hace 3 horas',
+            },
+            {
+              'anid': 3,
+              'name': 'Rancho Santa Fe',
+              'avatar': _assetUrl('assets/post/profile_3.png'),
+              'image': _assetUrl('assets/post/post_3.png'),
+              'bio': 'Genética Angus y Brangus',
+              'desc': 'Preparando ejemplares para la próxima exposición nacional ganadera.',
+              'price': 0,
+              'tel': '',
+              'likes': 63,
+              'date': 'Hace 6 horas',
+            },
+            {
+              'anid': 4,
+              'name': 'Hacienda Los Álamos',
+              'avatar': _assetUrl('assets/post/profile_4.png'),
+              'image': _assetUrl('assets/post/post_4.png'),
+              'bio': 'Subastas y exportación',
+              'desc': 'Manejo de praderas rotacionales y suplementación mineral para hato lechero.',
+              'price': 0,
+              'tel': '',
+              'likes': 18,
+              'date': 'Ayer',
+            },
+          ];
+
+    return items
+        .map((item) => {
+              'information': {
+                'anid': item['anid'],
+                'biography': item['bio'],
+                'description': item['desc'],
+                'type': isBusiness ? 'BUSINESS' : 'POST',
+                'price': item['price'],
+                'tel': item['tel'],
+                'likes': item['likes'],
+                'islike': false,
+                'status': 'ACTIVE',
+                'date_creation': item['date'],
+                'gallery': [
+                  {
+                    'gallid': item['anid'],
+                    'name': item['image'],
+                    'position': 1,
+                    'type': 'image',
+                    'size': 1024,
+                    'status': 'ACTIVE',
+                  }
+                ],
+                'comment': [],
+                'all_comments': 0,
+              },
+              'user': {
+                'name_user': item['name'],
+                'last_name_user': '',
+                'user': (item['name'] as String).toLowerCase().replaceAll(' ', '_'),
+                'photo': item['avatar'],
+                'email': 'contacto@animaltrader.xyz',
+                'uid': item['anid'],
+              },
+            })
+        .toList();
   }
 
   http.Response _demoResponse(String apiUrl, [dynamic data]) {
@@ -86,6 +219,14 @@ class Network {
     if (apiUrl.startsWith('/users/search')) {
       return http.Response(
         jsonEncode({'success': true, 'data': _demoUser()}),
+        200,
+      );
+    }
+
+    if (apiUrl.startsWith('/post?') || apiUrl.startsWith('/post/')) {
+      final isBusiness = apiUrl.contains('type=BUSINESS');
+      return http.Response(
+        jsonEncode({'success': true, 'data': _demoPosts(isBusiness: isBusiness)}),
         200,
       );
     }

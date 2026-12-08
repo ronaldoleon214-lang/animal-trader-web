@@ -1,11 +1,11 @@
 {
-    "name": "at_animal_trader",
-    "short_name": "at_animal_trader",
+    "name": "Animal Trader",
+    "short_name": "Animal Trader",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F01C23",
+    "theme_color": "#F01C23",
+    "description": "Animal Trader - Red social y trading ganadero.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

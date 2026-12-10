@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Home,
   Gavel,
-  Flame,
+  Layers,
   Dna,
   ShoppingBag,
   User,
@@ -23,7 +23,7 @@ export function AppShell({
   const navItems = [
     { id: 'feed', label: 'Muro Social', icon: Home },
     { id: 'auctions', label: 'Subastas', icon: Gavel },
-    { id: 'match', label: 'Match', icon: Flame },
+    { id: 'match', label: 'Catálogo', icon: Layers },
     { id: 'agribusiness', label: 'Agronegocios', icon: Dna },
     { id: 'marketplace', label: 'Compra/Venta', icon: ShoppingBag },
     { id: 'profile', label: 'Mi Rancho', icon: User },
@@ -32,7 +32,7 @@ export function AppShell({
   const mobileNavItems = [
     { id: 'feed', label: 'Muro', icon: Home },
     { id: 'auctions', label: 'Subastas', icon: Gavel },
-    { id: 'match', label: 'Match', icon: Flame },
+    { id: 'match', label: 'Catálogo', icon: Layers },
     { id: 'marketplace', label: 'Mercado', icon: ShoppingBag },
     { id: 'profile', label: 'Rancho', icon: User },
   ];

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:at_animal_trader/src/pages/home_page.dart';
 import 'package:at_animal_trader/src/pages/onsale.dart';
+import 'package:at_animal_trader/src/pages/semen_match_page.dart';
 import 'package:at_animal_trader/src/pages/ranching/ranching.dart';
 import 'package:at_animal_trader/src/pages/business/classified.dart';
 import 'package:at_animal_trader/src/pages/profile/profile_page.dart';
@@ -136,7 +137,7 @@ class _LayoutPageState extends State<LayoutPage> {
                     GestureDetector(
                       onTap: () {
                         setState(() {
-                          currentScreen = OnSalePage();
+                          currentScreen = const SemenMatchPage();
                           currentTab = 1;
                         });
                       },

@@ -7,7 +7,7 @@ import {
   MessageCircle,
   Dna,
   CheckCircle2,
-  Flame,
+  Layers,
   FileText,
   Trash2,
 } from 'lucide-react';
@@ -181,8 +181,8 @@ export function MatchSwipeView({ onNotify }) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#E31B23]">
-              <Flame className="w-3.5 h-3.5" />
-              <span>Match de Genética &amp; Catálogos</span>
+              <Layers className="w-3.5 h-3.5" />
+              <span>Catálogo de Genética &amp; Semen</span>
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-[#1F1F1F]">
               Desliza y elige tus sementales

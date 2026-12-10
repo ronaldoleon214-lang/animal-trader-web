@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Home,
   Gavel,
+  Flame,
   Dna,
   ShoppingBag,
   User,
@@ -22,9 +23,18 @@ export function AppShell({
   const navItems = [
     { id: 'feed', label: 'Muro Social', icon: Home },
     { id: 'auctions', label: 'Subastas', icon: Gavel },
+    { id: 'match', label: 'Match', icon: Flame },
     { id: 'agribusiness', label: 'Agronegocios', icon: Dna },
     { id: 'marketplace', label: 'Compra/Venta', icon: ShoppingBag },
     { id: 'profile', label: 'Mi Rancho', icon: User },
+  ];
+
+  const mobileNavItems = [
+    { id: 'feed', label: 'Muro', icon: Home },
+    { id: 'auctions', label: 'Subastas', icon: Gavel },
+    { id: 'match', label: 'Match', icon: Flame },
+    { id: 'marketplace', label: 'Mercado', icon: ShoppingBag },
+    { id: 'profile', label: 'Rancho', icon: User },
   ];
 
   return (
@@ -99,9 +109,9 @@ export function AppShell({
         {children}
       </main>
 
-      {/* Mobile Bottom Nav matching the dark bar + red center bull-A button from image7.png */}
+      {/* Mobile Bottom Nav matching the dark bar + red center button */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1F1F1F] border-t border-white/10 px-2 py-2 flex items-center justify-around">
-        {navItems.map((item, idx) => {
+        {mobileNavItems.map((item, idx) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
           const isCenter = idx === 2;

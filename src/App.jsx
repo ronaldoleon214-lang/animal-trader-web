@@ -13,12 +13,13 @@ import { FeedView } from './components/FeedView';
 import { AuctionsView } from './components/AuctionsView';
 import { AgribusinessView } from './components/AgribusinessView';
 import { MarketplaceView } from './components/MarketplaceView';
+import { MatchSwipeView } from './components/MatchSwipeView';
 import { ProfileView } from './components/ProfileView';
 import { PublishModal } from './components/PublishModal';
 
 export default function App() {
-  const [viewMode, setViewMode] = useState('landing'); // 'landing' | 'app'
-  const [activeTab, setActiveTab] = useState('auctions'); // 'feed' | 'auctions' | 'agribusiness' | 'marketplace' | 'profile'
+  const [viewMode, setViewMode] = useState('app'); // 'landing' | 'app'
+  const [activeTab, setActiveTab] = useState('match'); // 'feed' | 'auctions' | 'match' | 'agribusiness' | 'marketplace' | 'profile'
   const [authModal, setAuthModal] = useState({ open: false, mode: 'login' });
   const [publishModal, setPublishModal] = useState({ open: false, type: 'offer' });
   const [toast, setToast] = useState(null);
@@ -183,6 +184,7 @@ export default function App() {
               onToggleSubscribe={handleToggleSubscribe}
             />
           )}
+          {activeTab === 'match' && <MatchSwipeView onNotify={showToast} />}
           {activeTab === 'agribusiness' && <AgribusinessView onNotify={showToast} />}
           {activeTab === 'marketplace' && (
             <MarketplaceView

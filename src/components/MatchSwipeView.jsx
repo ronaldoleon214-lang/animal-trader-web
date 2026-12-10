@@ -15,15 +15,43 @@ import { SEMEN_CATALOG_BUBBLES, SEMEN_PRODUCTS } from '../data/semenCatalogs';
 
 const SWIPE_THRESHOLD = 60;
 const VELOCITY_THRESHOLD = 0.35; // px/ms for quick flicks on mobile
+const STORAGE_KEY = 'at_semen_swipes_v1';
 
 export function MatchSwipeView({ onNotify }) {
   const [activeBubbleId, setActiveBubbleId] = useState('dos-senores-col');
-  const [swipedIds, setSwipedIds] = useState({}); // { [productId]: 'like' | 'nope' }
+  const [swipedIds, setSwipedIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  }); // { [productId]: 'like' | 'nope' }
   const [history, setHistory] = useState([]); // [{ id, direction }]
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [flyDirection, setFlyDirection] = useState(null); // 'left' | 'right' | null
   const [lastMatch, setLastMatch] = useState(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(swipedIds));
+    } catch {
+      // ignore storage errors
+    }
+  }, [swipedIds]);
+
+  const openVictoriaWhatsApp = (items) => {
+    if (!items || items.length === 0) return;
+    const msg =
+      items.length === 1
+        ? `Hola Victoria, me interesa el semental ${items[0].name} (${items[0].breed}) del catálogo ${items[0].catalogName} - ${items[0].priceCov || items[0].priceSx || 'Consultar'}. ¿Me puedes dar información para negociar?`
+        : `Hola Victoria, me interesan estos sementales en Animal Trader:\n${items
+            .map((p) => `• ${p.name} (${p.breed} - ${p.priceCov || p.priceSx || 'Consultar'})`)
+            .join('\n')}\n¿Me ayudas a abrir negociación?`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    onNotify?.(`Victoria abrió WhatsApp para negociar ${items.length === 1 ? items[0].name : `${items.length} lotes`}.`);
+  };
 
   const dragStartRef = useRef({ x: 0, y: 0, time: 0 });
   const latestOffsetRef = useRef({ x: 0, y: 0 });
@@ -509,11 +537,7 @@ export function MatchSwipeView({ onNotify }) {
                 </div>
               </div>
               <button
-                onClick={() =>
-                  onNotify?.(
-                    `Victoria abrió negociación por WhatsApp para "${lastMatch.name}" (${lastMatch.catalogName}).`
-                  )
-                }
+                onClick={() => openVictoriaWhatsApp([lastMatch])}
                 className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4" />
@@ -573,11 +597,7 @@ export function MatchSwipeView({ onNotify }) {
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <button
-                        onClick={() =>
-                          onNotify?.(
-                            `Victoria inició negociación por WhatsApp por ${item.name}.`
-                          )
-                        }
+                        onClick={() => openVictoriaWhatsApp([item])}
                         className="p-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white transition cursor-pointer"
                         title="Negociar por WhatsApp"
                       >

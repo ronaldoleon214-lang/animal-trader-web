@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class _CatalogBubble {
   final String id;
@@ -160,6 +163,7 @@ class SemenMatchPage extends StatefulWidget {
 }
 
 class _SemenMatchPageState extends State<SemenMatchPage> {
+  static const String _prefsKey = 'at_semen_swipes_v1';
   String _activeBubbleId = 'dos-senores-col';
   final Map<String, String> _swipedIds = {}; // id -> 'like' | 'nope'
   final List<String> _history = [];
@@ -167,8 +171,67 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
   Offset _dragOffset = Offset.zero;
   bool _isDragging = false;
   String? _flyDirection; // 'left' | 'right'
+  _SemenProduct? _lastMatch;
 
   static const double _swipeThreshold = 60.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedSwipes();
+  }
+
+  Future<void> _loadSavedSwipes() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_prefsKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        if (mounted) {
+          setState(() {
+            decoded.forEach((k, v) {
+              _swipedIds[k] = v.toString();
+            });
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveSwipes() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefsKey, jsonEncode(_swipedIds));
+    } catch (_) {}
+  }
+
+  Future<void> _openVictoriaWhatsApp(List<_SemenProduct> items) async {
+    if (items.isEmpty) return;
+    final String msg;
+    if (items.length == 1) {
+      final p = items.first;
+      msg =
+          'Hola Victoria, me interesa el semental ${p.name} (${p.breed}) del catálogo ${p.catalogName} - ${p.priceCov ?? p.priceSx ?? "Consultar precio"}. ¿Me puedes dar información para negociar?';
+    } else {
+      final listText = items
+          .map((p) => '• ${p.name} (${p.breed} - ${p.priceCov ?? p.priceSx ?? "Consultar"})')
+          .join('\n');
+      msg =
+          'Hola Victoria, me interesan estos sementales en Animal Trader:\n$listText\n¿Me ayudas a abrir negociación?';
+    }
+    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(msg)}');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF1F1F1F),
+          content: Text('Victoria lista para negociar: ${items.first.name}'),
+        ),
+      );
+    }
+  }
 
   _CatalogBubble get _activeBubble => _kCatalogBubbles.firstWhere(
         (b) => b.id == _activeBubbleId,
@@ -195,6 +258,9 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
   List<_SemenProduct> get _likedItems =>
       _kProducts.where((p) => _swipedIds[p.id] == 'like').toList();
 
+  int get _passedCount =>
+      _swipedIds.values.where((v) => v == 'nope').length;
+
   void _commitSwipe(String direction) {
     final remaining = _remainingCards;
     if (remaining.isEmpty || _flyDirection != null) return;
@@ -204,7 +270,7 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
       _flyDirection = direction;
     });
 
-    Future.delayed(const Duration(milliseconds: 240), () {
+    Future.delayed(const Duration(milliseconds: 220), () {
       if (!mounted) return;
       final decision = direction == 'right' ? 'like' : 'nope';
       setState(() {
@@ -212,18 +278,27 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
         _history.add(current.id);
         _dragOffset = Offset.zero;
         _flyDirection = null;
+        if (decision == 'like') {
+          _lastMatch = current;
+        }
       });
+      _saveSwipes();
 
       if (decision == 'like') {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             behavior: SnackBarBehavior.floating,
-            backgroundColor: const Color(0xFF14532D),
-            duration: const Duration(seconds: 2),
+            backgroundColor: const Color(0xFF1F1F1F),
+            duration: const Duration(seconds: 3),
             content: Text(
-              'Me interesa: ${current.name} (${current.catalogName})',
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              '¡Guardado! ${current.name} en Me interesan (${_likedItems.length})',
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+            ),
+            action: SnackBarAction(
+              label: 'WhatsApp',
+              textColor: const Color(0xFF34D399),
+              onPressed: () => _openVictoriaWhatsApp([current]),
             ),
           ),
         );
@@ -238,6 +313,7 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
       _swipedIds.remove(lastId);
       _dragOffset = Offset.zero;
     });
+    _saveSwipes();
   }
 
   void _resetCurrentCatalog() {
@@ -247,6 +323,7 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
       _history.removeWhere((id) => ids.contains(id));
       _dragOffset = Offset.zero;
     });
+    _saveSwipes();
   }
 
   void _openMatchesSheet() {
@@ -282,13 +359,25 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Me interesan (${liked.length})',
-                          style: const TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1F1F1F),
-                          ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Me interesan (${liked.length})',
+                              style: const TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF1F1F1F),
+                              ),
+                            ),
+                            Text(
+                              'Descartados: $_passedCount · Victoria IA activa',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          ],
                         ),
                         IconButton(
                           onPressed: () => Navigator.pop(ctx),
@@ -296,20 +385,47 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 8),
                     if (liked.isEmpty)
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 28),
                         child: Center(
                           child: Text(
-                            'Arrastra una tarjeta a la derecha para guardarla aquí.',
+                            'Arrastra una tarjeta a la derecha o toca el botón verde ♥ para guardarla aquí y negociar con Victoria por WhatsApp.',
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Colors.grey, fontSize: 13),
                           ),
                         ),
                       )
-                    else
+                    else ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1F1F1F),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.verified_rounded,
+                                color: Color(0xFF34D399), size: 22),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Text(
+                                'Victoria IA abre negociación por WhatsApp con los sementales que seleccionaste.',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 360),
+                        constraints: const BoxConstraints(maxHeight: 280),
                         child: ListView.separated(
                           shrinkWrap: true,
                           itemCount: liked.length,
@@ -329,8 +445,8 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
                                     borderRadius: BorderRadius.circular(10),
                                     child: Image.asset(
                                       item.image,
-                                      width: 52,
-                                      height: 52,
+                                      width: 50,
+                                      height: 50,
                                       fit: BoxFit.cover,
                                     ),
                                   ),
@@ -367,14 +483,25 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
                                     ),
                                   ),
                                   IconButton(
+                                    onPressed: () => _openVictoriaWhatsApp([item]),
+                                    style: IconButton.styleFrom(
+                                      backgroundColor: const Color(0xFF10B981),
+                                      foregroundColor: Colors.white,
+                                    ),
+                                    icon: const Icon(Icons.chat_rounded, size: 18),
+                                    tooltip: 'Negociar por WhatsApp',
+                                  ),
+                                  IconButton(
                                     onPressed: () {
                                       setState(() {
                                         _swipedIds.remove(item.id);
                                         _history.remove(item.id);
                                       });
+                                      _saveSwipes();
                                       setModalState(() {});
                                     },
-                                    icon: const Icon(Icons.delete_outline, size: 20, color: Colors.grey),
+                                    icon: const Icon(Icons.delete_outline,
+                                        size: 20, color: Colors.grey),
                                   ),
                                 ],
                               ),
@@ -382,6 +509,30 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
                           },
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () => _openVictoriaWhatsApp(liked),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF10B981),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          icon: const Icon(Icons.chat_rounded, size: 18),
+                          label: Text(
+                            'Negociar ${liked.length == 1 ? "este lote" : "los ${liked.length} lotes"} con Victoria por WhatsApp',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -621,9 +772,10 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
                               }
 
                               Widget cardWidget = AnimatedContainer(
+                                key: ValueKey('card-${card.id}'),
                                 duration: isTop && _isDragging
                                     ? Duration.zero
-                                    : const Duration(milliseconds: 230),
+                                    : const Duration(milliseconds: 220),
                                 curve: Curves.easeOutCubic,
                                 transform: Matrix4.identity()
                                   ..translate(offset.dx, offset.dy)
@@ -643,10 +795,14 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
                               );
 
                               if (!isTop) {
-                                return IgnorePointer(child: cardWidget);
+                                return IgnorePointer(
+                                  key: ValueKey('wrap-${card.id}'),
+                                  child: cardWidget,
+                                );
                               }
 
                               return GestureDetector(
+                                key: ValueKey('wrap-${card.id}'),
                                 onPanStart: (_) {
                                   if (_flyDirection != null) return;
                                   setState(() => _isDragging = true);

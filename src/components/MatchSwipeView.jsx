@@ -13,7 +13,8 @@ import {
 } from 'lucide-react';
 import { SEMEN_CATALOG_BUBBLES, SEMEN_PRODUCTS } from '../data/semenCatalogs';
 
-const SWIPE_THRESHOLD = 95;
+const SWIPE_THRESHOLD = 60;
+const VELOCITY_THRESHOLD = 0.35; // px/ms for quick flicks on mobile
 
 export function MatchSwipeView({ onNotify }) {
   const [activeBubbleId, setActiveBubbleId] = useState('dos-senores-col');
@@ -24,7 +25,8 @@ export function MatchSwipeView({ onNotify }) {
   const [flyDirection, setFlyDirection] = useState(null); // 'left' | 'right' | null
   const [lastMatch, setLastMatch] = useState(null);
 
-  const dragStartRef = useRef({ x: 0, y: 0 });
+  const dragStartRef = useRef({ x: 0, y: 0, time: 0 });
+  const latestOffsetRef = useRef({ x: 0, y: 0 });
   const isPointerDownRef = useRef(false);
 
   const activeBubble = useMemo(
@@ -72,6 +74,7 @@ export function MatchSwipeView({ onNotify }) {
 
       setSwipedIds((prev) => ({ ...prev, [cardId]: decision }));
       setHistory((prev) => [...prev, { id: cardId, direction: decision }]);
+      latestOffsetRef.current = { x: 0, y: 0 };
       setDragOffset({ x: 0, y: 0 });
       setFlyDirection(null);
 
@@ -114,35 +117,49 @@ export function MatchSwipeView({ onNotify }) {
     setHistory((prev) => prev.filter((h) => h.id !== id));
   };
 
-  // Pointer drag handlers
+  // Pointer drag handlers (mouse + touch)
   const handlePointerDown = (e) => {
     if (flyDirection || !topCard) return;
     isPointerDownRef.current = true;
     setIsDragging(true);
-    dragStartRef.current = { x: e.clientX, y: e.clientY };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    dragStartRef.current = { x: e.clientX, y: e.clientY, time: performance.now() };
+    latestOffsetRef.current = { x: 0, y: 0 };
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // ignore on browsers that disallow capture
+    }
   };
 
   const handlePointerMove = (e) => {
     if (!isPointerDownRef.current) return;
     const dx = e.clientX - dragStartRef.current.x;
-    const dy = (e.clientY - dragStartRef.current.y) * 0.25;
+    const dy = (e.clientY - dragStartRef.current.y) * 0.22;
+    latestOffsetRef.current = { x: dx, y: dy };
     setDragOffset({ x: dx, y: dy });
   };
 
-  const handlePointerUp = () => {
+  const finishDrag = () => {
     if (!isPointerDownRef.current) return;
     isPointerDownRef.current = false;
     setIsDragging(false);
 
-    if (dragOffset.x > SWIPE_THRESHOLD) {
+    const { x } = latestOffsetRef.current;
+    const elapsed = Math.max(performance.now() - dragStartRef.current.time, 1);
+    const velocity = Math.abs(x) / elapsed;
+    const isQuickFlick = velocity >= VELOCITY_THRESHOLD && Math.abs(x) >= 28;
+
+    if (x > SWIPE_THRESHOLD || (isQuickFlick && x > 0)) {
       commitSwipe('right');
-    } else if (dragOffset.x < -SWIPE_THRESHOLD) {
+    } else if (x < -SWIPE_THRESHOLD || (isQuickFlick && x < 0)) {
       commitSwipe('left');
     } else {
+      latestOffsetRef.current = { x: 0, y: 0 };
       setDragOffset({ x: 0, y: 0 });
     }
   };
+
+  const handlePointerUp = () => finishDrag();
 
   // Keyboard support (ArrowLeft / ArrowRight)
   useEffect(() => {
@@ -175,7 +192,7 @@ export function MatchSwipeView({ onNotify }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 overflow-x-clip">
       {/* ==================== CIRCULAR CATALOG BUBBLES ==================== */}
       <div className="bg-white rounded-3xl p-4 sm:p-5 border border-neutral-200/80 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -256,7 +273,7 @@ export function MatchSwipeView({ onNotify }) {
           </div>
 
           {/* Card Stack Container */}
-          <div className="relative w-full max-w-[420px] h-[535px] sm:h-[560px] select-none">
+          <div className="relative w-full max-w-[420px] h-[535px] sm:h-[560px] select-none touch-none overscroll-none">
             {visibleStack.length === 0 ? (
               <div className="w-full h-full rounded-3xl bg-white border border-neutral-200 shadow-sm flex flex-col items-center justify-center text-center p-8 space-y-4">
                 <div className="w-16 h-16 rounded-full bg-[#E31B23]/10 text-[#E31B23] flex items-center justify-center">

@@ -168,7 +168,7 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
   bool _isDragging = false;
   String? _flyDirection; // 'left' | 'right'
 
-  static const double _swipeThreshold = 85.0;
+  static const double _swipeThreshold = 60.0;
 
   _CatalogBubble get _activeBubble => _kCatalogBubbles.firstWhere(
         (b) => b.id == _activeBubbleId,
@@ -660,7 +660,20 @@ class _SemenMatchPageState extends State<SemenMatchPage> {
                                     );
                                   });
                                 },
-                                onPanEnd: (_) {
+                                onPanEnd: (details) {
+                                  if (_flyDirection != null) return;
+                                  setState(() => _isDragging = false);
+                                  final vx = details.velocity.pixelsPerSecond.dx;
+                                  final isQuickFlick = vx.abs() > 300 && _dragOffset.dx.abs() > 24;
+                                  if (_dragOffset.dx > _swipeThreshold || (isQuickFlick && vx > 0)) {
+                                    _commitSwipe('right');
+                                  } else if (_dragOffset.dx < -_swipeThreshold || (isQuickFlick && vx < 0)) {
+                                    _commitSwipe('left');
+                                  } else {
+                                    setState(() => _dragOffset = Offset.zero);
+                                  }
+                                },
+                                onPanCancel: () {
                                   if (_flyDirection != null) return;
                                   setState(() => _isDragging = false);
                                   if (_dragOffset.dx > _swipeThreshold) {
